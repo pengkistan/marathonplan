@@ -211,14 +211,14 @@ function buildStart_(st, keep) {
   st.getRange('A3').setValue('Days to race').setFontWeight('bold');
   st.getRange('B3').setFormula('=MAX(0,DATE(2027,2,6)-TODAY())').setFontWeight('bold').setFontSize(14);
   st.getRange('A5').setValue('Your inputs (yellow cells; the app fills these too)').setFontWeight('bold').setFontSize(12).setFontColor(NAVY);
-  st.getRange('A6:A9').setValues([['Max heart rate (bpm)'], ['Starting VDOT (Base phase)'], ['5K time trial, Sat Nov 28: minutes / seconds'], ['10K test, Sat Dec 19: minutes / seconds']]);
+  st.getRange('A6:A9').setValues([['Max heart rate (bpm)'], ['Starting VDOT (Base phase)'], ['5K time (optional): minutes / seconds'], ['10K test, Sat Dec 19: minutes / seconds']]);
   st.getRange('B6:C9').setValues(keep || [[194, ''], [32, ''], ['', ''], ['', '']]);
   st.getRange('B6:B9').setBackground(YELLOW).setFontColor('#0000FF').setHorizontalAlignment('center');
   st.getRange('C8:C9').setBackground(YELLOW).setFontColor('#0000FF').setHorizontalAlignment('center');
   st.getRange('E6:E9').setValues([['Highest seen in your Strava data (10K, Aug 7, 2026).'], ['From your 5K 28:26 (Feb 4) and 10K 59:54 (Aug 7).'],
     ['Example: 27 and 50 for 27:50.'], ['Example: 58 and 30 for 58:30; 61 and 5 for 1:01:05.']]).setFontSize(9).setFontColor(MUTED);
   st.getRange('A11').setValue('What your tests say').setFontWeight('bold').setFontSize(12).setFontColor(NAVY);
-  st.getRange('A12:A17').setValues([['VDOT from 5K test'], ['VDOT from 10K test'], ['Build-phase VDOT, from the 5K (weeks 5–9)'], ['Race-phase VDOT (weeks 10–15)'], ['Predicted half marathon'], ['Half-marathon pace']]);
+  st.getRange('A12:A17').setValues([['VDOT from 5K test'], ['VDOT from 10K test'], ['Build-phase VDOT (weeks 5–9): your 5K, or 32'], ['Race-phase VDOT (weeks 10–15)'], ['Predicted half marathon'], ['Half-marathon pace']]);
   st.getRange('B12:B17').setFormulas([
     ['=IF(N(B8)=0,"",MAX(30,29+SUMPRODUCT(--(Paces!$B$5:$B$15>=TIME(0,B8,N(C8))))))'],
     ['=IF(N(B9)=0,"",MAX(30,29+SUMPRODUCT(--(Paces!$C$5:$C$15>=TIME(0,B9,N(C9))))))'],
@@ -251,7 +251,7 @@ function buildPlan_(pl, plan) {
   pl.getRange(2, 1, n, 7).setValues(vals);
   pl.getRange(2, C.key, n, 3).setValues(S.map(s => [keyOf(s), s.id, '']));
   const hr = "'Start here'!$B$6";
-  const t5w = (S.find(s => s.extra === 'test5k') || {}).week || 0; // base weeks after the 5K race use its VDOT
+  const t5w = (S.find(s => s.extra === 'test5k') || {}).week || 99; // base weeks after a planned 5K test use its VDOT; 99 = none planned
   pl.getRange(2, C.vdot, n, 2).setFormulas(S.map((_, i) => {
     const r = i + 2;
     return [`=IF(C${r}="Base",IF(B${r}>${t5w},'Start here'!$B$14,'Start here'!$B$7),IF(C${r}="Build",'Start here'!$B$14,'Start here'!$B$15))`,
@@ -331,10 +331,10 @@ function buildGym_(gy) {
     ['Bounding', '3 × 20 m', 'From week 5'], ['Single-leg Romanian deadlift', '3 × 8 per leg', ''],
     ['Isometric hold (optional)', '6 × 5 s', 'Push hard against a fixed bar, split-squat or calf-raise position'], ['Core: plank, side plank, dead bug', '2 rounds', '']]);
   title('How the gym work progresses');
-  table([['Weeks', 'What to do', ''], ['1–2', 'Learn the movements', 'Moderate weights, 3 × 8 in Gym A'], ['3–9', 'Go heavy', '3 × 4–6; skip the sessions marked in test weeks 5 and 8'],
+  table([['Weeks', 'What to do', ''], ['1–2', 'Learn the movements', 'Moderate weights, 3 × 8 in Gym A'], ['3–9', 'Go heavy', '3 × 4–6; light in weeks 5–6 after the fever; skip the sessions marked in test week 8'],
     ['10–13', 'Maintain', 'Same weights, 2 sets; half the jumps in Gym B'], ['14–15', 'Taper', 'Core only in week 14, nothing in race week']]);
   title('Flat sprints and strides');
-  table([['What', 'How', 'Progression'], ['Flat sprints (instead of hill sprints)', 'Grass, track or flat road; build up 2–3 s, then about 8 s at 90–95% effort; walk back, rest 2–3 min', '4, 6, 8 × 8 s (weeks 5–7, restarting after the cold); 4 × 10 s (week 8); 6 × 10 s to Jan 20'],
+  table([['What', 'How', 'Progression'], ['Flat sprints (instead of hill sprints)', 'Grass, track or flat road; build up 2–3 s, then about 8 s at 90–95% effort; walk back, rest 2–3 min', '4 × 8 s (weeks 7–8, restarting after the fever); 6 × 8 s (week 9); 6 × 10 s to Jan 20'],
     ['Strides (Daniels)', '15–20 s light and quick at about R pace; 45–60 s easy between', 'Never a sprint']]);
   gy.getRange(1, 1, r, 3).setFontFamily(FONT);
 }
